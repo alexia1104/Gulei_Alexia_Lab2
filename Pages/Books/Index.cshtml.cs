@@ -22,28 +22,50 @@ namespace Gulei_Alexia_Lab2.Pages.Books
 
         public IList<Book> Book { get;set; } = default!;
 
+        public BookData BookD { get; set; }
+        public int BookID { get; set; }
+        public int CategoryID { get; set; }
+
         [BindProperty(SupportsGet = true)]
         public int? AuthorID { get; set; }
         public SelectList? AuthorsSL { get; set; }
-        public async Task OnGetAsync()
+        public async Task OnGetAsync(int? id, int? categoryID)
         {
+            BookD = new BookData();
 
-            var authors = await _context.Author.Select(a => new { a.ID, Name = a.FirstName + " " + a.LastName }).ToListAsync();
-
-            AuthorsSL = new SelectList(authors, "ID", "Name", AuthorID);
-
-            var query = _context.Book
+            BookD.Books = await _context.Book
                 .Include(b => b.Author)
                 .Include(b => b.Publisher)
+                .Include(b => b.BookCategories)
+                    .ThenInclude(bc => bc.Category)
                 .AsNoTracking()
-                .AsQueryable();
+                .OrderBy(b => b.Title)
+                .ToListAsync();
 
-            if (AuthorID.HasValue)
+            if (id != null)
             {
-                query = query.Where(b => b.AuthorID == AuthorID.Value);
+                BookID = id.Value;
+                Book book = BookD.Books
+                    .Where(b => b.ID == BookID).Single();
+                BookD.Categories = book.BookCategories.Select(bc => bc.Category);
             }
 
-            Book = await query.ToListAsync();
+            //var authors = await _context.Author.Select(a => new { a.ID, Name = a.FirstName + " " + a.LastName }).ToListAsync();
+
+                //AuthorsSL = new SelectList(authors, "ID", "Name", AuthorID);
+
+                //var query = _context.Book
+                //    .Include(b => b.Author)
+                //    .Include(b => b.Publisher)
+                //    .AsNoTracking()
+                //    .AsQueryable();
+
+                //if (AuthorID.HasValue)
+                //{
+                //    query = query.Where(b => b.AuthorID == AuthorID.Value);
+                //}
+
+                //Book = await query.ToListAsync();
         }
     }
 }
