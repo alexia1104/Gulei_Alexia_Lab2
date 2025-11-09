@@ -30,14 +30,38 @@ namespace Gulei_Alexia_Lab2.Pages.Borrowings
                 return NotFound();
             }
 
-            var borrowing =  await _context.Borrowing.FirstOrDefaultAsync(m => m.ID == id);
-            if (borrowing == null)
-            {
-                return NotFound();
-            }
-            Borrowing = borrowing;
-           ViewData["BookID"] = new SelectList(_context.Book, "ID", "ID");
-           ViewData["MemberID"] = new SelectList(_context.Member, "ID", "ID");
+            // var borrowing =  await _context.Borrowing.FirstOrDefaultAsync(m => m.ID == id);
+            // if (borrowing == null)
+            // {
+            //     return NotFound();
+            // }
+            // Borrowing = borrowing;
+            //ViewData["BookID"] = new SelectList(_context.Book, "ID", "ID");
+            //ViewData["MemberID"] = new SelectList(_context.Member, "ID", "ID");
+            // return Page();
+
+            Borrowing = await _context.Borrowing
+            .Include(b => b.Member)
+            .Include(b => b.Book)
+            .ThenInclude(b => b.Author)
+            .AsNoTracking()
+            .FirstOrDefaultAsync(m => m.ID == id);
+
+            if (Borrowing == null) return NotFound();
+
+            var bookList = _context.Book
+                .Include(b => b.Author)
+                .Select(x => new
+                {
+                    x.ID,
+                    BookFullName = x.Title + " - " + x.Author.LastName + " " + x.Author.FirstName
+                })
+                .ToList();
+
+            ViewData["BookID"] = new SelectList(bookList, "ID", "BookFullName", Borrowing.BookID);
+
+            ViewData["MemberID"] = new SelectList(_context.Member, "ID", "FullName", Borrowing.MemberID);
+
             return Page();
         }
 
@@ -45,29 +69,49 @@ namespace Gulei_Alexia_Lab2.Pages.Borrowings
         // For more information, see https://aka.ms/RazorPagesCRUD.
         public async Task<IActionResult> OnPostAsync()
         {
+            //if (!ModelState.IsValid)
+            //{
+            //    return Page();
+            //}
+
+            //_context.Attach(Borrowing).State = EntityState.Modified;
+
+            //try
+            //{
+            //    await _context.SaveChangesAsync();
+            //}
+            //catch (DbUpdateConcurrencyException)
+            //{
+            //    if (!BorrowingExists(Borrowing.ID))
+            //    {
+            //        return NotFound();
+            //    }
+            //    else
+            //    {
+            //        throw;
+            //    }
+            //}
+
+            //return RedirectToPage("./Index");
+
             if (!ModelState.IsValid)
             {
+                var bookList = _context.Book
+                    .Include(b => b.Author)
+                    .Select(x => new
+                    {
+                        x.ID,
+                        BookFullName = x.Title + " - " + x.Author.LastName + " " + x.Author.FirstName
+                    })
+                    .ToList();
+
+                ViewData["BookID"] = new SelectList(bookList, "ID", "BookFullName", Borrowing?.BookID);
+                ViewData["MemberID"] = new SelectList(_context.Member, "ID", "FullName", Borrowing?.MemberID);
                 return Page();
             }
 
             _context.Attach(Borrowing).State = EntityState.Modified;
-
-            try
-            {
-                await _context.SaveChangesAsync();
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (!BorrowingExists(Borrowing.ID))
-                {
-                    return NotFound();
-                }
-                else
-                {
-                    throw;
-                }
-            }
-
+            await _context.SaveChangesAsync();
             return RedirectToPage("./Index");
         }
 

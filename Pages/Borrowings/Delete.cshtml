@@ -11,7 +11,7 @@
 <div>
     <h4>Borrowing</h4>
     <hr />
-    <dl class="row">
+    @* <dl class="row">
         <dt class="col-sm-2">
             @Html.DisplayNameFor(model => model.Borrowing.Member)
         </dt>
@@ -30,6 +30,19 @@
         <dd class="col-sm-10">
             @Html.DisplayFor(model => model.Borrowing.ReturnDate)
         </dd>
+    </dl> *@
+    <dl class="row">
+        <dt class="col-sm-2">Member</dt>
+        <dd class="col-sm-10">@Model.Borrowing.Member?.FullName</dd>
+
+        <dt class="col-sm-2">Book</dt>
+        <dd class="col-sm-10">@Model.Borrowing.Book?.Title</dd>
+
+        <dt class="col-sm-2">Author</dt>
+        <dd class="col-sm-10">@Model.Borrowing.Book?.Author?.FullName</dd>
+
+        <dt class="col-sm-2">@Html.DisplayNameFor(m => m.Borrowing.ReturnDate)</dt>
+        <dd class="col-sm-10">@Html.DisplayFor(m => m.Borrowing.ReturnDate)</dd>
     </dl>
     
     <form method="post">
